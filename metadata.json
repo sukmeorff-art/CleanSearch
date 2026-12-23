@@ -1,0 +1,6 @@
+{
+  "name": "CleanSearch",
+  "description": "Private SearXNG metasearch client with hybrid BM25F, RRF, proximity, and MMR domain-diversity ranking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

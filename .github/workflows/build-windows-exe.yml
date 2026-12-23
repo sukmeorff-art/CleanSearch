@@ -1,0 +1,32 @@
+name: Build Windows CleanSearch.exe
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile standalone CleanSearch.exe with built-in Windows csc.exe
+        shell: cmd
+        working-directory: windows-desktop
+        run: |
+          "%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /out:CleanSearch.exe ^
+            /r:System.dll ^
+            /r:System.Core.dll ^
+            /r:System.Drawing.dll ^
+            /r:System.Windows.Forms.dll ^
+            /r:System.Web.Extensions.dll ^
+            CleanSearch.cs
+
+      - name: Upload CleanSearch.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CleanSearch-Windows-exe
+          path: windows-desktop/CleanSearch.exe

@@ -1,0 +1,556 @@
+Skip to main content
+Playground
+57,178 tokens
+
+Model 9:58 AM
+
+Thought
+
+Analyzed the Request Details
+I'm carefully dissecting the user's request, focusing on the provided context. I've noted the presence of proxy.py and clean_search.html, the latter being a BM25F-based SearXNG metasearch client. This points towards a specific area of interest: web/image/document searching. My thoughts are centering on this, trying to understand the user's ultimate goal.
+Clarifying Scope & Deliverables
+I've shifted my focus to the user's specific request for an Android APK. While I cannot execute shell commands or compile directly into an APK, I can provide a comprehensive Android APK project. This includes necessary files like AndroidManifest.xml, build.gradle.kts, and MainActivity.kt with a native HTTP bridge. I'm also planning to outline detailed steps for building and installing the APK, but I need to ensure this is completely honest and accurate about my limitations.
+Inspecting & Upgrading Code
+My focus is now on upgrading existing algorithms, particularly tokenization and matching. I see limitations like exact lowercase splitting without stemming or fuzzy matching. The static stopwords list and regex-based extension detection are other areas I want to improve. I plan to refine the code with enhancements, so that it's bug-free and directly usable.
+Refining Rank & Scoring
+I'm revisiting the scoring strategy, and I see opportunities for significant improvements. Currently, it's a simple BM25F implementation, treating all engines equally. However, I can fuse RRF with BM25F and use rank positions from individual engines, which already have ranked positions from the SearXNG responses. This opens the door to proximity/window span scoring, domain authority/diversity (MMR) and freshness decay, for a substantially richer algorithm. I also noted that I can ingest the current positions array from existing metasearch results for scoring. This will dramatically improve result relevancy!
+Enhancing the Ranking Strategy
+I'm now integrating domain diversity penalties to prevent single-source domination in results. I'm also planning to implement proximity scores that will look at term proximity in title and snippets, along with a coverage ratio for improved AND-ness boosts. I'm also looking into implementing stemming to improve matching with morphological variants. I'm currently assessing near-duplicate title/content deduplication to build an improved result.
+Adding Feature Implementation
+I'm now integrating several key features to enrich the search experience. I plan to implement a query operator parser for enhanced control and filtering. Search history with saved bookmarks and a one-click "Block Domain" button is in progress. I'm focusing on a mobile-responsive UI with a collapsible sidebar and touch-friendly controls. I will also incorporate a time range filter using SearXNG parameters to extend search capabilities. Finally, I'm working to reduce duplicate entries by fingerprinting.
+Designing the APK Build
+I'm now completely focused on designing a smooth Android APK build process. I'm prioritizing minimal friction for the user. I plan to include upgrades for both proxy.py and clean_search.html. I'm especially excited about the native Android APK wrapper project, and the embedded in-app local CORS/SearXNG proxy server.
+Integrating Android Architecture
+I'm now deep in thought about the Android integration. I've figured out how to place clean_search.html in the assets folder, and now I'm evaluating different strategies. Either using WebViewAssetLoader with shouldInterceptRequest on https://appassets.androidplatform.net/api/search or a local ServerSocket on 127.0.0.1:8081 seems promising. A tiny Thread-based ServerSocket would be similar to proxy.py, forwarding to any external search. This setup will bypass CORS issues, and automatically inject format=json & safesearch=0.
+Validating URL Handling
+I'm now zeroing in on the URL configuration process. It appears I can use clean_search.html without modification on both desktop and Android if the user's SearXNG instance is properly configured. A key feature will be allowing the user to set their SearXNG URL within the app's UI, instead of recompiling. I'm excited by this approach to external network configuration, along with the ability to handle both LAN and loopback URLs.
+Evaluating Proxy Strategy
+I'm now refining the Android integration, considering both JavaScript interface and local proxy options, with an emphasis on seamless upstream configurations. I can now handle requests with an upstream parameter, which will forward the requests to an external searxng instance. I see clean paths for local and external handling with upstream. I'm excited by how easily shouldInterceptRequest resolves CORS.
+Optimizing Android Requests
+I'm now zeroed in on optimizing the Android request flow. I've realized GET requests before the browser's CORS check could resolve all the issues. Using HttpURLConnection in Kotlin to return a WebResourceResponse with Access-Control-Allow-Origin: * makes proxy.py completely unnecessary! It also avoids port binding. It works with local and remote SearXNG instances. I'm excited to test the implications of this.
+Refining HTTP Interception
+I'm now refining the HTTP interception strategy within the Android environment, zeroing in on handling various edge cases and error conditions for robust performance. Specifically, I'm ensuring the proper handling of HTTP status codes beyond 200, guaranteeing that the reasonPhrase is always populated to prevent crashes. I'm also ensuring the correct content type is returned, like "application/json".
+Evaluating Edge Cases
+I'm now focusing on edge cases in Android's HTTP handling. I'm ensuring robustness, especially with non-200 HTTP status codes, and managing potential null responses correctly. I'm also ensuring the correct Content-Type is returned. Furthermore, I'm considering enabling localStorage for improved WebView functionality and ensuring the proper HTTPS origin for clean_search.html.
+Refining User Agent Detection
+I'm now focusing on seamless transitions between desktop and Android environments. I plan to use navigator.userAgent.includes("CleanSearchAndroid") within clean_search.html. This will cause the default SearXNG URL to be http://127.0.0.1:8080 on Android and http://127.0.0.1:8081 on desktop. I also intend to verify every single algorithm now.
+Validating Stemming and Parsing
+I'm now validating the upgraded algorithms in clean_search.html to ensure there are no bugs. I've successfully integrated a Porter-Lite stemmer, stemToken(word), which handles suffix normalization like plurals and verb forms. I've also implemented a parseQuery(raw) function to handle exact phrases, excluded terms, site filters, and filetype overrides. Weighting exact matches at 1.0 and stemmed matches at 0.7 has significantly enhanced the search relevance, ensuring that both exact terms and morphological variants are effectively considered.
+Refining Coverage & BM25F
+I'm now zeroing in on integrating query coverage into the BM25F score. My plans involve calculating the fraction of unique query terms matched anywhere in the document and multiplying the score by a factor that rewards higher coverage. I'm experimenting with both the exact token matches and stemming. I'm also planning to incorporate a configurable boost for the coverage multiplier.
+Implementing Proximity & Diversity
+I'm now integrating sophisticated re-ranking techniques. I'm excited to implement a minimum-span proximity boost, focusing on tighter term windows for higher relevance. I'm also planning to boost exact phrases in both extracted quotes and full queries. Further, I'm developing multi-engine consensus, and near-duplicate merging for improved results.
+Prioritizing User Functionality
+I'm now integrating new user features to enhance usability and control. I'm focusing on implementing a time range filter and language selection to expand search parameters. I'm also adding a one-click block button and bookmarking functionality for improved user experience. These features will be saved via localStorage for persistence.
+Designing the Interface Enhancements
+I'm now integrating several crucial usability features. The last 10 queries will be stored as easily tappable chips. For small screens, there will be a mobile-first responsive sidebar and a toggle. A tooltip or an expandable breakdown is planned on every card to show scoring details. I also plan to make some proxy.py upgrades to provide better functionality.
+Defining Build Environment
+I'm now focusing on defining a clean, modern Android build. I plan to use AGP 8.x / Gradle 8.x and Kotlin for the project. I've compiled the essential files with their specific locations like settings.gradle.kts and MainActivity.kt. I'm verifying the build.gradle.kts structure and ensuring zero compile errors in MainActivity.kt. I'm carefully reviewing AndroidManifest.xml and the network_security_config.xml. I plan to use SDK 34 for maximal compatibility.
+Integrating Back Navigation
+I'm now integrating graceful back navigation within the Android app. I'm focusing on handling the Android back button through OnBackPressedCallback, which will elegantly go back in the WebView history if possible. If no history is available, or an UI dialog is open, I will dismiss those items with JavaScript, otherwise I will exit the app. I'm also ensuring the proper handling of external links.
+Optimizing Web Handling
+I'm now integrating several important WebView optimizations. I'm ensuring external links use the user's default browser and that setSupportMultipleWindows(false) is explicitly set. I am also working on shouldInterceptRequest for /search, including format=json and safesearch=0 injection. I will ensure clipboard functionality with a try/catch fallback.
+Finalizing CORS & Requests
+I'm now implementing the final touches on CORS handling and request optimization. I've focused on direct GET requests using HttpURLConnection, setting Access-Control-Allow-Methods: GET, OPTIONS, and necessary headers. My plans involve opening the connection, setting timeouts, and returning a WebResourceResponse with the proper content type and CORS headers. I'll catch potential exceptions and return informative error messages. I'll include the complete build environment and commands to assemble and install.
+Finalizing Deliverable Structure
+I'm now outlining the final structure for the response. I plan to provide a note on the necessary build environment, along with a bulleted summary of algorithmic and feature enhancements. I will also provide the upgraded proxy, web app, and a complete Android APK project with precise build instructions.
+Verifying HTML Structure
+I'm now meticulously reviewing the HTML structure of clean_search.html, ensuring all IDs, event listeners, and JavaScript functions are error-free. The sidebar toggle, search inputs with time and language filters, and the history bar with bookmark controls are all being examined. I'm also reviewing the sliders in the sidebar for algorithmic weights.
+Refining Feature Implementation
+I'm now integrating enhanced features for a richer search experience, focusing on refining the algorithms with the addition of a near-duplicate merge function. I'm working with a blocklist domain implementation and enforcement for site exclusion and term exclusion. I am also working on engineRankCounter and a _engineRanks structure.
+Implementing Near-Duplicate Merging
+I'm implementing near-duplicate merging based on shingles and Jaccard similarity to improve result quality. I've defined the logic to compare documents, and if the similarity exceeds 0.78, I will merge engines and ranks. I've also incorporated tokenization, stemming and BM25F to refine hybrid relevance scores.
+Calculating RRF Score Boost
+I'm now zeroing in on integrating Rank-Biased Precision (RBP) to refine the ranking strategy. My plan involves blending BM25F with RBP. I'm focusing on RBP's decay factor and normalization to ensure it properly complements BM25F scores. I've worked out the equations and the potential range. Now, I will implement it and verify the performance.
+I cannot compile a binary .apk or execute adb install from inside this chat environment because there is no Android SDK, Gradle toolchain, or USB/ADB bridge available here.
+Below, however, are:
+Upgraded proxy.py (CLI flags, healthcheck endpoint, time_range and language forwarding).
+Upgraded clean_search.html (major algorithmic & UX upgrades, mobile-responsive collapsible drawer, and automatic Android WebView detection).
+A complete, ready-to-compile Android APK project (MainActivity.kt with a built-in native CORS/SearXNG proxy in WebViewClient.shouldInterceptRequest so the APK works standalone without Termux/Python) plus exact commands to build and install the .apk.
+Algorithmic & Feature Upgrades Implemented
+Hybrid Ranking (BM25F + RRF + Coverage + Proximity):
+Porter-Lite Stemming: Normalizes morphological variants (comparing 
+↔
+↔
+ compare, architectures 
+↔
+↔
+ architecture), weighting exact matches at 1.0 and stem-only matches at 0.65.
+Reciprocal Rank Fusion (RRF): Tracks per-engine positional ranks (
+∑
+1
+60
++
+r
+e
+∑ 
+60+r 
+e
+​
+ 
+1
+​
+ 
+) so upstream consensus ordering boosts results even when snippets are sparse (especially in Image mode).
+Query Coverage (AND-ness): Penalizes partial-term spam so pages matching all unique query terms outrank pages repeating a single term.
+Minimum-Span Proximity: Measures the tightest token window containing matched query terms across title + snippet.
+MMR / Domain Diversity Re-Ranking: Greedy selection pass that applies a configurable diminishing multiplier to repeated root domains so one site cannot flood the top 10.
+Shingle Near-Duplicate Merging: Beyond canonical URL deduplication, compares 3-word shingle Jaccard similarity (
+≥
+0.78
+≥0.78
+) to merge syndicated/mirrored results while combining their engine tags.
+Query Operator Parser: Supports "exact phrase", -exclude, site:domain.com, -site:domain.com, and filetype:ext directly in the search box.
+New Features:
+Time Range (day, week, month, year) and Language selectors.
+One-Click + Block button on every web, document, and image card.
+Bookmarks (★ Save) & Search History Chips persisted in localStorage.
+Mobile Filter Drawer (< 920px) + http:///https:// URL sanitization (safeUrl) + execCommand clipboard fallback.
+1. Upgraded Local Proxy (proxy.py)
+Python
+import argparse
+import http.server
+import json
+import socketserver
+import urllib.error
+import urllib.parse
+import urllib.request
+
+
+def make_handler(upstream_url: str):
+    upstream_base = upstream_url.rstrip("/")
+
+    class SearxCorsProxy(http.server.BaseHTTPRequestHandler):
+        def _send_cors_headers(self):
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Accept, Content-Type")
+
+        def do_OPTIONS(self):
+            self.send_response(204)
+            self._send_cors_headers()
+            self.end_headers()
+
+        def do_GET(self):
+            parsed = urllib.parse.urlsplit(self.path)
+
+            if parsed.path == "/health":
+                payload = json.dumps({"status": "ok", "upstream": upstream_base}).encode("utf-8")
+                self.send_response(200)
+                self._send_cors_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(payload)
+                return
+
+            if parsed.path != "/search":
+                self.send_response(404)
+                self._send_cors_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(b'{"error": "Use /search?q=... or /health"}')
+                return
+
+            qs = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+            qs["format"] = ["json"]
+            qs.setdefault("safesearch", ["0"])
+
+            encoded_qs = urllib.parse.urlencode(qs, doseq=True)
+            target_url = f"{upstream_base}/search?{encoded_qs}"
+
+            req = urllib.request.Request(
+                target_url,
+                headers={
+                    "Accept": "application/json",
+                    "User-Agent": "CleanSearch-LocalProxy/2.0",
+                },
+            )
+
+            try:
+                with urllib.request.urlopen(req, timeout=25) as resp:
+                    body = resp.read()
+                    self.send_response(resp.status)
+                    self._send_cors_headers()
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(body)
+            except urllib.error.HTTPError as e:
+                err_body = e.read()
+                self.send_response(e.code)
+                self._send_cors_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(err_body or json.dumps({"error": f"HTTP {e.code}"}).encode("utf-8"))
+            except Exception as e:
+                self.send_response(502)
+                self._send_cors_headers()
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
+
+        def log_message(self, format, *args):
+            print(f"[Proxy] {self.address_string()} - {format % args}")
+
+    return SearxCorsProxy
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="CleanSearch Local CORS & SearXNG Proxy")
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8081, help="Bind port (default: 8081)")
+    parser.add_argument("--upstream", default="http://127.0.0.1:8080", help="Upstream SearXNG URL")
+    args = parser.parse_args()
+
+    handler_cls = make_handler(args.upstream)
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    with socketserver.ThreadingTCPServer((args.host, args.port), handler_cls) as httpd:
+        print(f"CleanSearch Proxy listening on http://{args.host}:{args.port} -> {args.upstream}")
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\nShutting down proxy.")
+2. Upgraded App (clean_search.html)
+Save this both for desktop use and as app/src/main/assets/clean_search.html in the Android project below.
+Html
+Previewing generated HTML could leak the contents of this chat via outbound network requests. Do NOT do this if this chat is sensitive.
+
+
+3. Android APK Project (Native WebView + Built-In CORS/JSON Proxy)
+This wraps clean_search.html into a native Android APK. MainActivity.kt intercepts /search requests inside WebViewClient.shouldInterceptRequest, injects format=json and safesearch=0, executes the HTTP request natively with HttpURLConnection, and returns CORS-enabled responses—so no Python proxy is needed on the phone. It can talk to SearXNG running in Termux (http://127.0.0.1:8080) or on your PC/LAN (http://192.168.x.x:8080).
+Folder Structure
+Text
+CleanSearchAndroid/
+├── settings.gradle.kts
+├── build.gradle.kts
+├── gradle.properties
+└── app/
+    ├── build.gradle.kts
+    └── src/main/
+        ├── AndroidManifest.xml
+        ├── assets/
+        │   └── clean_search.html
+        ├── java/com/cleansearch/app/
+        │   └── MainActivity.kt
+        └── res/
+            ├── values/themes.xml
+            └── xml/network_security_config.xml
+settings.gradle.kts
+Kotlin
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "CleanSearchAndroid"
+include(":app")
+build.gradle.kts (root)
+Kotlin
+plugins {
+    id("com.android.application") version "8.5.2" apply false
+    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+}
+gradle.properties
+Properties
+org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+android.useAndroidX=true
+kotlin.code.style=official
+android.nonTransitiveRClass=true
+app/build.gradle.kts
+Kotlin
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.cleansearch.app"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.cleansearch.app"
+        minSdk = 24
+        targetSdk = 34
+        versionCode = 2
+        versionName = "2.0.0"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.webkit:webkit:1.11.0")
+}
+app/src/main/AndroidManifest.xml
+Xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:label="CleanSearch"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.CleanSearch"
+        android:usesCleartextTraffic="true">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+app/src/main/res/xml/network_security_config.xml
+Xml
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
+app/src/main/res/values/themes.xml
+Xml
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CleanSearch" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#0D1117</item>
+        <item name="android:navigationBarColor">#0D1117</item>
+        <item name="android:windowBackground">#0D1117</item>
+    </style>
+</resources>
+app/src/main/java/com/cleansearch/app/MainActivity.kt
+Kotlin
+package com.cleansearch.app
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
+import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#0D1117"))
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                databaseEnabled = true
+                mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                setSupportMultipleWindows(false)
+                userAgentString = "$userAgentString CleanSearchAndroid/2.0"
+            }
+
+            webChromeClient = WebChromeClient()
+            webViewClient = object : WebViewClient() {
+
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean {
+                    val uri = request.url
+                    if (uri.host == "appassets.androidplatform.net") {
+                        return false
+                    }
+                    // Open clicked search results & external image links in system browser
+                    if (uri.scheme == "http" || uri.scheme == "https") {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    }
+                    return true
+                }
+
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? {
+                    val uri = request.url
+
+                    // Serve bundled clean_search.html over https://appassets.androidplatform.net
+                    if (uri.host == "appassets.androidplatform.net") {
+                        return assetLoader.shouldInterceptRequest(uri)
+                    }
+
+                    // Native CORS & JSON proxy for SearXNG /search calls
+                    if (uri.path?.endsWith("/search") == true) {
+                        return proxySearxRequest(uri, request.method)
+                    }
+
+                    return super.shouldInterceptRequest(view, request)
+                }
+            }
+        }
+
+        setContentView(webView)
+        webView.loadUrl("https://appassets.androidplatform.net/assets/clean_search.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript("window.__closeCleanSearchOverlays && window.__closeCleanSearchOverlays()") { res ->
+                    if (res == "true") return@evaluateJavascript
+                    if (webView.canGoBack()) {
+                        webView.goBack()
+                    } else {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        })
+    }
+
+    private fun proxySearxRequest(uri: Uri, method: String): WebResourceResponse {
+        val corsHeaders = mapOf(
+            "Access-Control-Allow-Origin" to "*",
+            "Access-Control-Allow-Methods" to "GET, OPTIONS",
+            "Access-Control-Allow-Headers" to "Accept, Content-Type",
+            "Cache-Control" to "no-store"
+        )
+
+        if (method.equals("OPTIONS", ignoreCase = true)) {
+            return WebResourceResponse(
+                "text/plain",
+                "utf-8",
+                204,
+                "No Content",
+                corsHeaders,
+                ByteArrayInputStream(ByteArray(0))
+            )
+        }
+
+        val targetBuilder = uri.buildUpon().clearQuery()
+        for (name in uri.queryParameterNames) {
+            if (name != "format" && name != "safesearch") {
+                for (value in uri.getQueryParameters(name)) {
+                    targetBuilder.appendQueryParameter(name, value)
+                }
+            }
+        }
+        targetBuilder.appendQueryParameter("format", "json")
+        targetBuilder.appendQueryParameter("safesearch", "0")
+        val targetUrl = targetBuilder.build().toString()
+
+        return try {
+            val conn = (URL(targetUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = 15000
+                readTimeout = 25000
+                setRequestProperty("Accept", "application/json")
+                setRequestProperty("User-Agent", "CleanSearch-Android/2.0")
+            }
+
+            val code = conn.responseCode
+            val msg = conn.responseMessage?.takeIf { it.isNotBlank() } ?: "OK"
+            val stream = if (code >= 400) conn.errorStream else conn.inputStream
+            val body = stream?.readBytes() ?: ByteArray(0)
+
+            WebResourceResponse(
+                "application/json",
+                "utf-8",
+                code,
+                msg,
+                corsHeaders,
+                ByteArrayInputStream(body)
+            )
+        } catch (e: Exception) {
+            val errJson = JSONObject(mapOf("error" to (e.message ?: "Upstream unreachable"))).toString()
+            WebResourceResponse(
+                "application/json",
+                "utf-8",
+                502,
+                "Bad Gateway",
+                corsHeaders,
+                ByteArrayInputStream(errJson.toByteArray(Charsets.UTF_8))
+            )
+        }
+    }
+}
+4. Build & Install the APK on Your Device
+Create the project directory with the files above and copy the upgraded clean_search.html into app/src/main/assets/clean_search.html.
+Generate the Gradle wrapper (if you don't open it in Android Studio first, where Android Studio generates it automatically):
+Bash
+cd CleanSearchAndroid
+gradle wrapper --gradle-version 8.7
+(Or open CleanSearchAndroid/ in Android Studio, let Gradle sync, and click Build -> Build Bundle(s) / APK(s) -> Build APK(s)).
+Compile the debug APK from terminal:
+Bash
+./gradlew assembleDebug
+On Windows PowerShell/CMD:
+Cmd
+gradlew.bat assembleDebug
+The compiled APK will be at:
+app/build/outputs/apk/debug/app-debug.apk
+Install onto your connected Android phone (enable USB Debugging in Developer Options):
+Bash
+adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+Configure Upstream in the App:
+If SearXNG is running on your PC on the same Wi-Fi, open ☰ Filters in the Android app and set Instance / Proxy URL to your PC's LAN IP (e.g., http://192.168.1.50:8080, ensuring SearXNG binds to 0.0.0.0:8080).
+If SearXNG is running locally on the phone (e.g. via Termux), leave it at the Android default http://127.0.0.1:8080.
+For offline testing, tap Demo in the top bar.
+github.com (MIT)
+3m1.8s
+Google AI models may make mistakes, so double-check outputs.
+Use Arrow Up and Arrow Down to select a turn, Enter to jump to it, and Escape to return to the chat.
+Start typing a prompt
+
+Response ready.
